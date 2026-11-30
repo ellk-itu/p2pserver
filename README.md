@@ -1,5 +1,10 @@
 # p2pserver
 
+---
+
+Copyright Ellie Kulmbak. (https://github.com/ellk-itu)
+---
+
 This is a project which provides an open-source signaling server for WebRTC as well as user-management and authentication using JWT.
 It is not required but highly recommended to setup your own coturn server to route communication through.
 
