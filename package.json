@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "serve": "bun run src/index.ts",
-    "start": "bun run build-docs && bun run build-schema-types && nohup bun run serve &",
+    "pre-serve": "bun run build-docs && bun run build-schema-types",
+    "start": "bun run build-docs && nohup bun run serve &",
     "build-docs": "bunx redocly build-docs openAPI.yaml -o ./static/openapi.html",
     "build-schema-types": "bunx openapi-typescript openAPI.yaml -o ./src/types/openapi.d.ts",
     "test": "bun test"
