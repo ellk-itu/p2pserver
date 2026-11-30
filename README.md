@@ -3,6 +3,13 @@
 This is a project which provides an open-source signaling server for WebRTC as well as user-management and authentication using JWT.
 It is not required but highly recommended to setup your own coturn server to route communication through.
 
+## License
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). See the [LICENSE](LICENSE) file for the full terms.
+
+You may use, copy, modify, and share this software for any noncommercial purpose, including personal, academic, research, and hobby use.
+Commercial use requires a separate license. If you want to use this project for commercial purposes, contact [ell@itu.dk](mailto:ellk@itu.dk).
+
 ## Setup
 
 To install dependencies:

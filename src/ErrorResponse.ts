@@ -6,6 +6,10 @@ export type ResponseErrorData = {
   code?: string;
 };
 
+/**
+ * Default server error response sent to the client.
+ * In accordance to schema/problem
+ */
 export default class extends Error {
   type?: string;
   title: string;

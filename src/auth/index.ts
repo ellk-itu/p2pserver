@@ -5,13 +5,20 @@ import generateDocUri from "@/generateDocUri";
 import { user } from "@/schemas/db.schema";
 import { components } from "@/schemas/openapi.schema";
 import type { User } from "@/types/db";
-import { randomUUIDv7, secrets } from "bun";
-import createHttpError from "http-errors";
+import { randomUUIDv7 } from "bun";
 import * as jwt from "jsonwebtoken";
-import z, { email } from "zod";
 
+/**
+ * The time before the token expires.
+ */
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7 * 26; // 6 months
 
+/**
+ * Creates new JWT access token
+ * @param id ID of the person who the token is created for
+ * @param secret The JWT secret
+ * @returns New signed access token
+ */
 const createToken = (id: string, secret: string) => {
   const accessToken = jwt.sign({ sub: id }, secret, {
     algorithm: "HS256",
@@ -21,6 +28,11 @@ const createToken = (id: string, secret: string) => {
   return accessToken;
 };
 
+/**
+ * 
+ * @param userDetails 
+ * @returns 
+ */
 export const registerUser = async (userDetails: {
   email: User["email"];
   password_hash: User["password_hash"];
