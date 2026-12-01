@@ -25,6 +25,7 @@ const addMiddleware = (app: Express, server: Server) => {
       apiSpec: "./openAPI.yaml",
       validateRequests: true,
       validateResponses: true,
+      ignorePaths: /^\/peerjs/,
     }),
   );
   if (config.LOGGING && config.VERBOSE)
