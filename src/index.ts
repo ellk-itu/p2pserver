@@ -30,10 +30,7 @@ console.log("\x1b[0m");
 
 app.post("/auth/register", async (req, res, next) => {
   try {
-    const { user, token } = await registerUser({
-      email: req.body.email,
-      password_hash: req.body.password,
-    });
+    const { user, token } = await registerUser(req.body);
 
     const resBody: components["schemas"]["AuthResponse"] = {
       user: {
@@ -54,10 +51,7 @@ app.post("/auth/register", async (req, res, next) => {
 
 app.post("/auth/login", async (req, res, next) => {
   try {
-    const { user, token } = await login({
-      email: req.body.email,
-      password_hash: req.body.password,
-    });
+    const { user, token } = await login(req.body);
 
     const resBody: components["schemas"]["AuthResponse"] = {
       user: {

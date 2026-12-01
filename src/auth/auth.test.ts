@@ -10,7 +10,7 @@ test("Get Token From Registering A New User", async () => {
   expect(
     await registerUser({
       email: "test@email.com",
-      password_hash: hashSync("supersecurepassword", 12),
+      password: hashSync("supersecurepassword", 12),
     }),
   ).toBeString();
 });
@@ -28,7 +28,7 @@ test("Get Token From Registered User", async () => {
   expect(
     await login({
       email: exampleUser.email,
-      password_hash: exampleUser.password_hash,
+      password: exampleUser.password_hash,
     }),
   ).toBeString();
 

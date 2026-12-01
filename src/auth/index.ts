@@ -5,6 +5,7 @@ import generateDocUri from "@/generateDocUri";
 import { user } from "@/schemas/db.schema";
 import { components } from "@/schemas/openapi.schema";
 import type { User } from "@/types/db";
+import { compareSync, hashSync } from "bcrypt";
 import { randomUUIDv7 } from "bun";
 import * as jwt from "jsonwebtoken";
 
@@ -29,13 +30,13 @@ const createToken = (id: string, secret: string) => {
 };
 
 /**
- * 
- * @param userDetails 
- * @returns 
+ *
+ * @param userDetails
+ * @returns
  */
 export const registerUser = async (userDetails: {
-  email: User["email"];
-  password_hash: User["password_hash"];
+  email: string;
+  password: string;
 }) => {
   try {
     components.schemas.RegisterRequest.validate(userDetails);
@@ -49,7 +50,7 @@ export const registerUser = async (userDetails: {
     });
   }
 
-  const { email, password_hash } = userDetails;
+  const { email, password } = userDetails;
 
   if (!config.JWT_SECRET) {
     throw new Error(
@@ -71,7 +72,7 @@ export const registerUser = async (userDetails: {
   const newUser: User = user.parse({
     id: randomUUIDv7(),
     email,
-    password_hash,
+    password_hash: hashSync(password, 12),
     created_at: new Date(Date.now()),
   });
 
@@ -85,9 +86,9 @@ export const registerUser = async (userDetails: {
 export const login = async (userDetails: {
   id?: User["id"];
   email?: User["email"];
-  password_hash: User["password_hash"];
+  password: string;
 }) => {
-  const { id, email, password_hash } = userDetails;
+  const { id, email, password } = userDetails;
 
   if (!config.JWT_SECRET) {
     throw new Error(
@@ -111,8 +112,10 @@ export const login = async (userDetails: {
     throw new Error("No user with specifications");
   }
 
-  if (currentUser.password_hash !== password_hash) {
-    throw new Error("Incorrect password");
+  const passwordOk = compareSync(password, currentUser.password_hash);
+
+  if (!passwordOk) {
+    throw new Error("No user with specifications");
   }
 
   return {
