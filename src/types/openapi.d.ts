@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Register an account
-         * @description Register a new user; Request body requires email and bcrypt hashed password
+         * @description Register a new user; Request body requires email, username, and password
          */
         post: operations["registerUser"];
         delete?: never;
@@ -33,7 +33,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Log in */
+        /**
+         * Log in
+         * @description Log in as user; Request body requires password and either username, or email
+         */
         post: operations["loginUser"];
         delete?: never;
         options?: never;
@@ -75,6 +78,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a users id
+         * @description Gets a users id; Request body must include either email or password
+         */
+        post: operations["getUserId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me": {
         parameters: {
             query?: never;
@@ -90,7 +113,8 @@ export interface paths {
         delete: operations["deleteCurrentUser"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update the authenticated user's details */
+        patch: operations["updateCurrentUser"];
         trace?: never;
     };
 }
@@ -100,14 +124,21 @@ export interface components {
         RegisterRequest: {
             /** Format: email */
             email: string;
+            username: string;
             /** Format: password */
             password: string;
         };
         LoginRequest: {
             /** Format: email */
-            email: string;
+            email?: string;
+            username?: string;
             /** Format: password */
             password: string;
+        };
+        UserIdRequest: {
+            /** Format: email */
+            email?: string;
+            username?: string;
         };
         AuthResponse: {
             user: components["schemas"]["User"];
@@ -128,6 +159,8 @@ export interface components {
             email: string;
             /** Format: date-time */
             createdAt: string;
+            /** @example example-user */
+            username: string;
         };
         /** @description Error response using the application/problem+json format */
         Problem: {
@@ -187,7 +220,8 @@ export interface operations {
                 /**
                  * @example {
                  *       "email": "person@example.com",
-                 *       "password": "bcrypt-hashed-password"
+                 *       "username": "example-user",
+                 *       "password": "mega-secure-password"
                  *     }
                  */
                 "application/json": components["schemas"]["RegisterRequest"];
@@ -228,7 +262,8 @@ export interface operations {
                 /**
                  * @example {
                  *       "email": "person@example.com",
-                 *       "password": "a-long-example-password"
+                 *       "username": "example-user",
+                 *       "password": "mega-secure-password"
                  *     }
                  */
                 "application/json": components["schemas"]["LoginRequest"];
@@ -299,6 +334,40 @@ export interface operations {
             default: components["responses"]["UnexpectedError"];
         };
     };
+    getUserId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User id */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["UnexpectedError"];
+        };
+    };
     getCurrentUser: {
         parameters: {
             query?: never;
@@ -332,6 +401,35 @@ export interface operations {
         responses: {
             /** @description Account deleted */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["UnexpectedError"];
+        };
+    };
+    updateCurrentUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "username": "new_and_cool_username"
+                 *     }
+                 */
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Account modified */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
