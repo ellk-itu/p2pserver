@@ -3,7 +3,7 @@ import path from "path";
 import { db } from "./db";
 import type { Statement } from "better-sqlite3";
 
-const statements: Record<string, Statement> = {};
+const statements: Record<string, Statement<Object, unknown>> = {};
 
 const queries = await readdir(path.join(__dirname + "/queries"));
 const queriesLoaded = new Promise(async (resolve) => {

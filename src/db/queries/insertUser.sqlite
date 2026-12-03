@@ -1,1 +1,1 @@
-INSERT INTO USERS VALUES (?,?,?,?);
+INSERT INTO USERS VALUES (@id, @email, @username, @password_hash, @createdAt);

@@ -1,0 +1,7 @@
+UPDATE USERS
+SET
+  email = (@email),
+  username = (@username),
+  password_hash = (@password_hash)
+WHERE
+  id = (@id);
