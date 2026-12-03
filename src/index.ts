@@ -36,6 +36,7 @@ app.post("/auth/register", async (req, res, next) => {
       user: {
         id: user.id,
         email: user.email,
+        username: user.username,
         createdAt: user.created_at.toISOString(),
       },
       accessToken: token,
@@ -57,6 +58,7 @@ app.post("/auth/login", async (req, res, next) => {
       user: {
         id: user.id,
         email: user.email,
+        username: user.username,
         createdAt: user.created_at.toISOString(),
       },
       accessToken: token,
@@ -99,12 +101,33 @@ app.get("/users/me", async (req, res) => {
   const responseBody: components["schemas"]["User"] = {
     id: user.id,
     email: user.email,
+    username: user.username,
     createdAt: user.created_at.toISOString(),
   };
   res.status(200).json(responseBody);
 });
 
 app.delete("/users/me", async (req, res, next) => {
+  const token = req.headers.authorization;
+
+  if (!token) {
+    throw new Error("No JWT token");
+  }
+
+  const id = z.parse(
+    z.string(),
+    jwt.decode(token.split(" ")[1] as string, { json: true })?.sub,
+  );
+
+  try {
+    await deleteUser(id);
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.patch("/users/me", async (req, res, next) => {
   const token = req.headers.authorization;
 
   if (!token) {
