@@ -1,36 +1,29 @@
 import { expect, test } from "bun:test";
 import { login, registerUser } from ".";
-import { hashSync } from "bcrypt";
-import type { User } from "@/types/db";
-import { user } from "@/schemas/db.schema";
 import { randomUUIDv7 } from "bun";
-import { deleteUser, insertUser } from "@/db";
-
-test("Get Token From Registering A New User", async () => {
-  expect(
-    await registerUser({
-      email: "test@email.com",
-      password: hashSync("supersecurepassword", 12),
-    }),
-  ).toBeString();
-});
+import { deleteUser } from "@/db";
 
 test("Get Token From Registered User", async () => {
-  const exampleUser: User = user.parse({
-    id: randomUUIDv7(),
-    email: randomUUIDv7() + "@email.com",
-    password_hash: hashSync("password", 12),
-    created_at: new Date(Date.now()),
-  });
+  const user = {
+    email: "api@test.com",
+    username: "Hello",
+    password: "password",
+  };
 
-  await insertUser(exampleUser);
+  const res = await registerUser(user);
+
+  expect(res.token).toBeString();
+
+  console.log(res);
 
   expect(
-    await login({
-      email: exampleUser.email,
-      password: exampleUser.password_hash,
-    }),
+    (
+      await login({
+        email: user.email,
+        password: user.password,
+      })
+    ).token,
   ).toBeString();
 
-  await deleteUser(exampleUser.id);
+  await deleteUser(res.user.id);
 });

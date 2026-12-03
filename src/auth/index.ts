@@ -1,10 +1,11 @@
 import config from "@/config";
-import { getUserByEmail, getUserById, insertUser } from "@/db";
+import { getUser, insertUser } from "@/db";
 import ErrorResponse from "@/ErrorResponse";
 import generateDocUri from "@/generateDocUri";
 import { user } from "@/schemas/db.schema";
 import { components } from "@/schemas/openapi.schema";
 import type { User } from "@/types/db";
+import type { components as componentTypes } from "@/types/openapi";
 import { compareSync, hashSync } from "bcrypt";
 import { randomUUIDv7 } from "bun";
 import * as jwt from "jsonwebtoken";
@@ -34,12 +35,11 @@ const createToken = (id: string, secret: string) => {
  * @param userDetails
  * @returns
  */
-export const registerUser = async (userDetails: {
-  email: string;
-  password: string;
-}) => {
+export const registerUser = async (
+  userDetails: componentTypes["schemas"]["RegisterRequest"],
+) => {
   try {
-    components.schemas.RegisterRequest.validate(userDetails);
+    components.schemas.RegisterRequest.parse(userDetails);
   } catch (e) {
     throw new ErrorResponse({
       status: 400,
@@ -50,7 +50,7 @@ export const registerUser = async (userDetails: {
     });
   }
 
-  const { email, password } = userDetails;
+  const { email, username, password } = userDetails;
 
   if (!config.JWT_SECRET) {
     throw new Error(
@@ -58,7 +58,7 @@ export const registerUser = async (userDetails: {
     );
   }
 
-  const currentUser: User | undefined = await getUserByEmail(email);
+  const currentUser: User | undefined = await getUser({ email });
 
   if (currentUser) {
     throw new ErrorResponse({
@@ -72,23 +72,20 @@ export const registerUser = async (userDetails: {
   const newUser: User = user.parse({
     id: randomUUIDv7(),
     email,
+    username,
     password_hash: hashSync(password, 12),
     created_at: new Date(Date.now()),
   });
 
-  if (process.env.NODE_ENV !== "test") {
-    await insertUser(newUser);
-  }
+  await insertUser(newUser);
 
   return { user: newUser, token: createToken(newUser.id, config.JWT_SECRET) };
 };
 
-export const login = async (userDetails: {
-  id?: User["id"];
-  email?: User["email"];
-  password: string;
-}) => {
-  const { id, email, password } = userDetails;
+export const login = async (
+  userDetails: componentTypes["schemas"]["LoginRequest"],
+) => {
+  const { email, username, password } = userDetails;
 
   if (!config.JWT_SECRET) {
     throw new Error(
@@ -96,17 +93,11 @@ export const login = async (userDetails: {
     );
   }
 
-  if (!id && !email) {
-    throw new Error("One of id or email need to be specified");
+  if (!email && !username) {
+    throw new Error("No identifier specified");
   }
 
-  let currentUser;
-
-  if (id) {
-    currentUser = await getUserById(id);
-  } else if (email) {
-    currentUser = await getUserByEmail(email);
-  }
+  const currentUser = await getUser({ username, email });
 
   if (!currentUser) {
     throw new Error("No user with specifications");
