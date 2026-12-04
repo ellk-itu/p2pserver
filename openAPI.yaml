@@ -195,7 +195,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LoginRequest"
+              $ref: "#/components/schemas/UserPatchRequest"
             example:
               username: new_and_cool_username
       responses:
@@ -240,6 +240,22 @@ components:
       additionalProperties: false
       required:
         - password
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          format: password
+          writeOnly: true
+
+    UserPatchRequest:
+      type: object
+      additionalProperties: false
+      required:
       properties:
         email:
           type: string

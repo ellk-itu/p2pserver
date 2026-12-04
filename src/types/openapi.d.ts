@@ -135,6 +135,13 @@ export interface components {
             /** Format: password */
             password: string;
         };
+        UserPatchRequest: {
+            /** Format: email */
+            email?: string;
+            username?: string;
+            /** Format: password */
+            password?: string;
+        };
         UserIdRequest: {
             /** Format: email */
             email?: string;
@@ -424,7 +431,7 @@ export interface operations {
                  *       "username": "new_and_cool_username"
                  *     }
                  */
-                "application/json": components["schemas"]["LoginRequest"];
+                "application/json": components["schemas"]["UserPatchRequest"];
             };
         };
         responses: {
