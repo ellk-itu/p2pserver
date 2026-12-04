@@ -6,6 +6,10 @@
 
 - Copyright Ellie Kulmbak. (https://github.com/ellk-itu)
 
+**AI Declaration**
+
+- The pro
+
 ---
 
 This is a project which provides an open-source signaling server for WebRTC as well as user-management and authentication using JWT.
