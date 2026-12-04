@@ -1,5 +1,4 @@
 import Database from "better-sqlite3";
-import { getStatement } from "./statements";
 import { readFileSync } from "fs";
 import path from "path";
 
